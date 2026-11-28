@@ -22,7 +22,7 @@
 
 - 部品の値は `poem_pod_BOM.xlsx` が正しい。回路図・Fusion の部品の値には古いものが残っている (例: C102、C104、C108・C112・C113、C208・C209、C305・C306、R110)。
 - 2026-11-18 に、JLCPCB で安く実装できるよう部品を置き換えた (汎用の R・C を 0402 や Basic 品に、J301 を HR873168AE に、L103 を CDRH127/LDNP-101MC に、C103 を SMD のアルミ電解に、SW801・SW802 を TS-1088 に)。置き換えた部品と理由は `poem_pod_parts_plan.md`。xlsx はまだ旧品番のまま。
-- `poem_pod_BOM.csv` は、この案の LCSC 品番で作った。D801 は M-Logger と同じ KT-0603G (C12624)。SW201 (スライドスイッチ) は LCSC の品番が未定なので、旧品番のまま空いている。
+- `poem_pod_BOM.csv` は、この案の LCSC 品番で作った。D801 は M-Logger と同じ KT-0603G (C12624)。SW201 (電源の切り替えのスライドスイッチ) は G-Switch MK-12C02-G025 (C778186、5 V 300 mA)。元の SLW-66527511 は LCSC に無く、定格も 50 mA しかなかった。Pod と子機の 3.3 V の全電流が通るので、風速センサや CO₂ センサをつなぐと一時的に 300 mA を超えることがある。
 - IC801 (AVR128DB32) は手持ち在庫を支給する。Fusion の部品は AVR32DB32 のまま。
 - LDO の部品番号は、xlsx では IC201、Fusion では I201。CSV は Fusion に合わせて I201 とした。
 - 書き込み用のパッド (UPDI) と配線用のパッド (PD1・PD4) は、BOM・CPL から除いた。
