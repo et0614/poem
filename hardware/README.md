@@ -8,9 +8,10 @@
 | [`link/`](link/) | PoEM Link | USB-MIDI ⇔ I²C ブリッジ (AVR32DU20) | `firmware/poem_link.X` |
 | [`tap/`](tap/) | PoEM Tap | I²C の分岐・プルアップ (ファームウェアなし) | — |
 | [`temperature_sensor/`](temperature_sensor/) | 温湿度センサ | SHT4x | `firmware/poem_temperature_sensor.X` |
-| [`velocity_sensor/`](velocity_sensor/) | 風速センサ |  | `firmware/poem_velocity_sensor.X` |
+| [`velocity_sensor/`](velocity_sensor/) | 風速センサ |  | `firmware/poem_velocity_sensor_v03.X` (古い基板は `_v02.X`) |
 | [`absolute_pressure_sensor/`](absolute_pressure_sensor/) | 絶対圧センサ | BMP585 | `firmware/poem_absolute_pressure_sensor.X` |
 | [`differential_pressure_sensor/`](differential_pressure_sensor/) | 差圧センサ | SDP810 | `firmware/poem_differential_pressure_sensor.X` |
+| [`co2_sensor/`](co2_sensor/) | CO₂ センサ | SCD43。PoEM Pod につなぐ (PoEM Link では電源が足りない) | `firmware/poem_co2_sensor.X` (未作成) |
 
 ## 基板のフォルダの構成
 
