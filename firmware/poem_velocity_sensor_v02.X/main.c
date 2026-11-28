@@ -1,7 +1,11 @@
  /*
- * AVR128DB32 による風速計子機 (PoEM 用 OSL v2 子機)。
+ * AVR128DB32 による風速計子機 (PoEM 用 OSL v2 子機)、v02 回路 (古い基板) 用。
  * 定温熱線式風速計の電圧を読み取り、風速 [m/s] に換算して OSL 共通レジスタ v2 で
  * TWI0 スレーブとして親機に提供する。共通部は ../osl_common/osl_slave.c。
+ *
+ * v02 回路: 熱線電源は 5 V 昇圧 (XCL103)、NPN のエミッタフォロワで駆動、差動アンプの
+ * 出力 (0〜2 V) を外付けの 2.0 V 基準 (VREFA) で読む。新しい基板 (v03 回路) は
+ * ../poem_velocity_sensor_v03.X。回路の版は mlogger の風速プローブの版に合わせている。
  *
  * ch0 = 風速 [m/s]   (BACnet unit 74)
  * ch1 = 生電圧 [V]   (BACnet unit 5、補助値)
@@ -13,7 +17,7 @@
  *   0x1018 m3, lnC3, vSplit1, vSplit2 (float×4)  (v1 の coefficientB[0..3])
  *
  * 計測は 20 ms 周期 (ADC + 指数平滑)。親機には 500 ms ごとに新しい値を公開する。
- * LED (接続確認用、PD5) は識別コマンドで 2 Hz で点滅させる (PoEM Link・ほかの子機と同じ速さ)。
+ * LED (接続確認用、PA1) は識別コマンドで 2 Hz で点滅させる (PoEM Link・ほかの子機と同じ速さ)。
  * 工場リセットのスイッチは持たない。上位機器からアドレス・名前・ユーザー領域を書き換えて戻す。
  */
 
@@ -103,7 +107,7 @@ static const osl_config_t s_osl = {
     .channels         = s_channels,
     .capability       = OSL_CAP_CH_ATTR | OSL_CAP_EXT_STATUS | OSL_CAP_CMD_RESET
                       | OSL_CAP_CMD_IDENTIFY,
-    .hw_rev           = 0,
+    .hw_rev           = 2,              // v02 回路
     .avg_window_ms    = 0,              // 平均ではなく指数平滑 (filter_n)
     .warmup_ms        = HEATING_MSEC,
     .default_i2c_addr = OSL_DEFAULT_I2C_ADDR,

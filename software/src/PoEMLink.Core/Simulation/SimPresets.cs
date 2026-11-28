@@ -35,7 +35,7 @@ namespace PoEMLink.Simulation
       Basic | OslCapability.CmdIdentify, 200,
       (t, ch) => Ok(22.0 + 0.8 * ch + Wave(t + 10 * ch, 60, 0.3)));
 
-    /// <summary>風速 (model 0x0201、poem_velocity_sensor.X)。起動後 5 秒は予熱で「準備中」</summary>
+    /// <summary>風速 (model 0x0201、poem_velocity_sensor_v02.X / _v03.X)。起動後 5 秒は予熱で「準備中」</summary>
     public static SimOslSlave Velocity(byte addr, string name = "") => new(addr, 0x0201, name, 500,
       new[]
       {
