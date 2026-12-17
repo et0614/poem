@@ -53,10 +53,11 @@
         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
           <Label Text="記録の間隔 [秒]" VerticalOptions="Center" />
           <Picker Grid.Column="1" WidthRequest="90" ItemsSource="{Binding RecordIntervals}"
-                  SelectedItem="{Binding Main.RecordIntervalSec}"
+                  ItemDisplayBinding="{Binding Text, x:DataType=vm:RecordIntervalOption}"
+                  SelectedItem="{Binding SelectedRecordInterval}"
                   IsEnabled="{Binding Main.IsRecording, Converter={StaticResource Not}}" />
           <Label Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Muted}"
-                 Text="記録中は変えられません。記録は CSV で、子機とチャネルごとに値と状態 (0 = 正常) の列を出します。" />
+                 Text="自動は、記録を始めたときにつながっている子機のうち、いちばん速い更新周期に合わせます (1 秒より速い子機は 1 秒)。時刻は時計の区切り (5 秒なら 00、05、10 秒…) にそろえます。記録中は変えられません。記録は CSV で、子機とチャネルごとに値と状態 (0 = 正常) の列を出します。" />
         </Grid>
       </Border>
 

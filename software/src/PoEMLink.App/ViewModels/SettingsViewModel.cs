@@ -5,6 +5,9 @@ using PoEMLink.Link;
 
 namespace PoEMLink.App.ViewModels
 {
+  /// <summary>記録の間隔の選択肢 (秒と、選択欄に出す文字)</summary>
+  public record RecordIntervalOption(int Sec, string Text);
+
   /// <summary>Link の情報・バスの状態と、アプリの設定 (記録の間隔、模擬モード)</summary>
   public partial class SettingsViewModel : ObservableObject
   {
@@ -25,7 +28,29 @@ namespace PoEMLink.App.ViewModels
     [ObservableProperty]
     private bool isDemo;
 
-    public IReadOnlyList<int> RecordIntervals { get; } = new[] { 1, 2, 5, 10, 30, 60 };
+    /// <summary>記録の間隔の選択肢。0 は「自動」(MainViewModel.AutoRecordInterval)</summary>
+    public IReadOnlyList<RecordIntervalOption> RecordIntervals { get; } = new[]
+    {
+      new RecordIntervalOption(MainViewModel.AutoRecordInterval, "自動"),
+      new RecordIntervalOption(1, "1"),
+      new RecordIntervalOption(2, "2"),
+      new RecordIntervalOption(5, "5"),
+      new RecordIntervalOption(10, "10"),
+      new RecordIntervalOption(30, "30"),
+      new RecordIntervalOption(60, "60"),
+    };
+
+    /// <summary>選んでいる記録の間隔 (値は MainViewModel.RecordIntervalSec に持つ)</summary>
+    public RecordIntervalOption SelectedRecordInterval
+    {
+      get => RecordIntervals.FirstOrDefault(o => o.Sec == Main.RecordIntervalSec) ?? RecordIntervals[0];
+      set
+      {
+        if (value == null || value.Sec == Main.RecordIntervalSec) return;
+        Main.RecordIntervalSec = value.Sec;
+        OnPropertyChanged();
+      }
+    }
 
     public string AppVersion => $"PoEM Link {AppInfo.Current.Version.ToString(3)} (build {AppInfo.Current.BuildString})";
 

@@ -58,9 +58,15 @@ namespace PoEMLink.App.ViewModels
     [ObservableProperty]
     private int recordPulse;
 
-    /// <summary>記録の間隔 [s]</summary>
+    /// <summary>記録の間隔の「自動」を表す値</summary>
+    public const int AutoRecordInterval = 0;
+
+    /// <summary>記録の間隔 [s]。AutoRecordInterval (0) なら記録の開始時に決める</summary>
     [ObservableProperty]
-    private int recordIntervalSec = 1;
+    private int recordIntervalSec = AutoRecordInterval;
+
+    /// <summary>記録中の実際の間隔 [s] (自動のときは決めた値)</summary>
+    private int _activeIntervalSec = 1;
 
     public string RecordButtonText => IsRecording ? "記録停止" : "記録開始";
 
@@ -254,6 +260,7 @@ namespace PoEMLink.App.ViewModels
         if (!ok) return;
       }
       _recorder.Clear();
+      _activeIntervalSec = ResolveRecordInterval();
       IsRecording = true;
       HasRecord = false;
       _background.Start();
@@ -273,19 +280,51 @@ namespace PoEMLink.App.ViewModels
       UpdateRecordText();
     }
 
+    /// <summary>
+    /// 記録の間隔 [s] を決める。自動のときは、つながっている子機のうちいちばん速い
+    /// 更新周期に合わせる (切り上げて秒単位、1〜60 秒)。値の取りこぼしを避けるため、
+    /// 遅い子機に合わせることはしない (重なった値は後で消せるが、飛ばした値は戻らない)。
+    /// 例: CO2 センサ (5 秒) だけなら 5 秒、温湿度センサ (125 ms) も一緒なら 1 秒。
+    /// </summary>
+    private int ResolveRecordInterval()
+    {
+      if (RecordIntervalSec != AutoRecordInterval) return RecordIntervalSec;
+
+      var periods = Nodes.Where(n => n.IsOnline).Select(n => (int)n.Device.Identity.PeriodMs).Where(p => p > 0).ToList();
+      if (periods.Count == 0) return 1;
+      int sec = (periods.Min() + 999) / 1000;
+      return Math.Clamp(sec, 1, 60);
+    }
+
+    /// <summary>time の後の、間隔 intervalSec の時計の区切り (0 時 0 分 0 秒から数えて割り切れる時刻)</summary>
+    private static DateTime NextBoundary(DateTime time, int intervalSec)
+    {
+      long step = TimeSpan.TicksPerSecond * intervalSec;
+      return new DateTime((time.Ticks / step + 1) * step, time.Kind);
+    }
+
     private async Task RecordLoopAsync(CancellationToken ct)
     {
-      using var timer = new PeriodicTimer(TimeSpan.FromSeconds(RecordIntervalSec));
+      int interval = _activeIntervalSec;
       try
       {
-        do
+        // 時刻を時計の区切りにそろえる (5 秒なら 00、05、10 秒…)。記録する時刻も
+        // 実際に書いた時刻ではなく区切りの時刻にして、CSV の時刻の間隔を一定にする。
+        var next = NextBoundary(DateTime.Now, interval);
+        while (true)
         {
-          _recorder.Add(DateTime.Now, Nodes.SelectMany(n => n.RecordCells()).ToList());
+          // タイマーは少し早く戻ることがあるので、区切りを過ぎるまで待ち直す
+          for (var wait = next - DateTime.Now; wait > TimeSpan.Zero; wait = next - DateTime.Now)
+            await Task.Delay(wait, ct);
+
+          _recorder.Add(next, Nodes.SelectMany(n => n.RecordCells()).ToList());
           UpdateRecordText();
           // 値が取れている子機があるときだけ口を動かす。通信が途絶えたら口が止まる
           if (Nodes.Any(n => n.IsOnline)) RecordPulse++;
+
+          // 処理が遅れて区切りを飛び越えた場合 (スリープからの復帰など) は、次の区切りから続ける
+          next = NextBoundary(DateTime.Now > next ? DateTime.Now : next, interval);
         }
-        while (await timer.WaitForNextTickAsync(ct));
       }
       catch (OperationCanceledException) { }
     }
@@ -300,8 +339,8 @@ namespace PoEMLink.App.ViewModels
       }
       var el = DateTime.Now - start.Value;
       RecordText = IsRecording
-        ? $"記録中 {(int)el.TotalHours}:{el:mm\\:ss}  {_recorder.Count} 行"
-        : $"記録 {_recorder.Count} 行 ({start:HH:mm:ss} から)";
+        ? $"記録中 {(int)el.TotalHours}:{el:mm\\:ss}  {_recorder.Count} 行 ({_activeIntervalSec} 秒ごと)"
+        : $"記録 {_recorder.Count} 行 ({start:HH:mm:ss} から、{_activeIntervalSec} 秒ごと)";
     }
 
     [RelayCommand]

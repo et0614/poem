@@ -86,6 +86,13 @@ namespace PoEMLink.App.ViewModels
     /// <summary>POLL の周期の下限 (更新の速い子機でも、表示と記録にはこれで足りる)</summary>
     private const int MinPollMs = 250;
 
+    /// <summary>
+    /// POLL の周期の上限。更新の遅い子機 (CO2 センサは 5 秒) も 1 秒ごとに読み、
+    /// 新しい値が出てから記録に入るまでの遅れを 1 秒以内にする。
+    /// 子機の更新周期で読むと、子機の時計とずれて最大 1 周期ぶん古い値を記録してしまう。
+    /// </summary>
+    private const int MaxPollMs = 1000;
+
     public OslDevice Device { get; private set; }
 
     public ObservableCollection<ChannelViewModel> Channels { get; } = new();
@@ -109,7 +116,7 @@ namespace PoEMLink.App.ViewModels
     /// <summary>記録の見出しに使う名前 (名前が無ければアドレス)</summary>
     public string Label => string.IsNullOrWhiteSpace(Device.Name) ? $"0x{Device.Address:X2}" : Device.Name;
 
-    public TimeSpan PollInterval => TimeSpan.FromMilliseconds(Math.Max(MinPollMs, (int)Device.Identity.PeriodMs));
+    public TimeSpan PollInterval => TimeSpan.FromMilliseconds(Math.Clamp((int)Device.Identity.PeriodMs, MinPollMs, MaxPollMs));
 
     public NodeViewModel(OslDevice device)
     {
