@@ -310,9 +310,16 @@ namespace PoEMLink.App.ViewModels
       if (_recorder.Count == 0) return;
       try
       {
-        string file = Path.Combine(FileSystem.CacheDirectory, $"PoEMLink_{_recorder.StartedAt:yyyyMMdd_HHmmss}.csv");
-        await File.WriteAllTextAsync(file, _recorder.ToCsv(), new System.Text.UTF8Encoding(true));
+        string name = $"PoEMLink_{_recorder.StartedAt:yyyyMMdd_HHmmss}.csv";
+        var utf8Bom = new System.Text.UTF8Encoding(true);
+#if WINDOWS
+        // Windows の共有の画面ではフォルダに保存できないので、保存先を選ぶ画面にする
+        await Platforms.Windows.WindowsFileExporter.SaveTextAsync(name, _recorder.ToCsv(), utf8Bom);
+#else
+        string file = Path.Combine(FileSystem.CacheDirectory, name);
+        await File.WriteAllTextAsync(file, _recorder.ToCsv(), utf8Bom);
         await Share.Default.RequestAsync(new ShareFileRequest { Title = "記録の書き出し", File = new ShareFile(file) });
+#endif
       }
       catch (Exception ex)
       {
