@@ -60,6 +60,7 @@ namespace PoEM.Common
       [0x0301] = "絶対圧センサ (BMP585)",
       [0x0302] = "差圧センサ (SDP810-125Pa)",
       [0x0303] = "差圧センサ (SDP810-500Pa)",
+      [0x0401] = "CO₂ センサ (SCD43)",
     };
 
     public static bool TryGetModelName(ushort model, out string name) => ModelNames.TryGetValue(model, out name!);

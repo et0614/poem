@@ -62,6 +62,7 @@ model_id の上位バイトは計測の分類、下位バイトは通し番号�
 | 0x0301 | 絶対圧センサ (BMP585) |
 | 0x0302 | 差圧センサ (SDP810-125Pa) |
 | 0x0303 | 差圧センサ (SDP810-500Pa) |
+| 0x0401 | CO₂ センサ (SCD43) |
 
 ## B.3 単位 (BACnet Engineering Units のうち PoEM で使うもの) {.unnumbered}
 
@@ -239,7 +240,7 @@ PoEM Server (Device 番号 25) に、PoEM Pod が 2 台つながる例を示す�
 | USB Device Class Definition for MIDI Devices, Release 1.0 | USB-MIDI |
 | MQTT Version 3.1.1 (OASIS) | MQTT |
 | TSC コードの規定 | 建築設備の点の名前付け (規定の名称と版は未記入) |
-| 各センサのデータシート | SHT4x、TMP117、BMP585、SDP810 |
+| 各センサのデータシート | SHT4x、TMP117、BMP585、SDP810、SCD4x |
 
 # 付録 H (参考) PoEM の子機のユーザー領域 {.unnumbered}
 
@@ -274,3 +275,14 @@ PoEM Server (Device 番号 25) に、PoEM Pod が 2 台つながる例を示す�
 | 0x1024 | vSplit2 | float32 | 0 | 同上 |
 
 enable と filter_n の書き換えは、直ちに反映する。
+
+## H.3 CO₂ センサ (0x0401) {.unnumbered}
+
+| 番地 | 名称 | 型 | 既定値 |
+|---|---|---|---|
+| 0x1000 | CO₂ の a | float32 | 1.0 |
+| 0x1004 | CO₂ の b [ppm] | float32 | 0.0 |
+| 0x1008 | 温度の a | float32 | 1.0 |
+| 0x100C | 温度の b [°C] | float32 | 0.0 |
+| 0x1010 | 湿度の a | float32 | 1.0 |
+| 0x1014 | 湿度の b [%RH] | float32 | 0.0 |

@@ -1,6 +1,6 @@
 # CO₂ センサ 基板
 
-SCD43 (Sensirion) で CO₂ 濃度を測る。回路の骨格 (マイコン、TWI1 にセンサ、LED、Qwiic) は温湿度センサと同じ。ファームウェアは `firmware/poem_co2_sensor.X` (未作成)。
+SCD43 (Sensirion) で CO₂ 濃度を測る。回路の骨格 (マイコン、TWI1 にセンサ、LED、Qwiic) は温湿度センサと同じ。ファームウェアは `firmware/poem_co2_sensor.X` (model_id 0x0401)。
 
 | ファイル | 内容 |
 |---|---|

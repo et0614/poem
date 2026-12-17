@@ -11,7 +11,7 @@
 | [`velocity_sensor/`](velocity_sensor/) | 風速センサ |  | `firmware/poem_velocity_sensor_v03.X` (古い基板は `_v02.X`) |
 | [`absolute_pressure_sensor/`](absolute_pressure_sensor/) | 絶対圧センサ | BMP585 | `firmware/poem_absolute_pressure_sensor.X` |
 | [`differential_pressure_sensor/`](differential_pressure_sensor/) | 差圧センサ | SDP810 | `firmware/poem_differential_pressure_sensor.X` |
-| [`co2_sensor/`](co2_sensor/) | CO₂ センサ | SCD43。PoEM Pod につなぐ (PoEM Link では電源が足りない) | `firmware/poem_co2_sensor.X` (未作成) |
+| [`co2_sensor/`](co2_sensor/) | CO₂ センサ | SCD43。PoEM Pod につなぐ (PoEM Link では電源が足りない) | `firmware/poem_co2_sensor.X` |
 
 ## 基板のフォルダの構成
 

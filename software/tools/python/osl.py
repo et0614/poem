@@ -75,6 +75,9 @@ MODELS = {
     0x0301: ('絶対圧センサ (BMP585)',       _COEF4('press', 'Pa', 'temp', '°C')),
     0x0302: ('差圧センサ (SDP810-125Pa)',   _COEF4('dp', 'Pa', 'temp', '°C')),
     0x0303: ('差圧センサ (SDP810-500Pa)',   _COEF4('dp', 'Pa', 'temp', '°C')),
+    # 「₂」は Windows のコンソール (cp932) で表示できず止まるので、CO2 と書く
+    0x0401: ('CO2 センサ (SCD43)',          _COEF4('co2', 'ppm', 'temp', '°C')
+                                            + [('humi_a', 0x10, 'f', ''), ('humi_b', 0x14, 'f', '%RH')]),
 }
 
 # </editor-fold>
